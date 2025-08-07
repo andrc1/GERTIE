@@ -44,7 +44,10 @@ GERTIE/
 │   ├── extract_files.py              # File extraction from Pi image
 │   └── extract_all_files.py          # Comprehensive extraction script
 ├── docs/                             # Documentation
-└── hardware/                         # Hardware configurations
+├── hardware/                         # Hardware configurations
+│   ├── hardware-config.md            # Complete hardware setup guide
+│   ├── lisiparoi.service             # LED ring systemd service
+│   └── lisiparoi_startup.py          # LED ring control script
 ```
 
 ## Features
@@ -179,8 +182,22 @@ See [Testing Guide](docs/testing-guide.md) for comprehensive troubleshooting pro
 ## Development History
 This system was extracted from a Raspberry Pi backup image and represents a working multi-camera surveillance/monitoring system. The codebase includes extensive error handling, logging, and diagnostic capabilities developed through real-world deployment.
 
-## Hardware Audio
-The system includes HiFiBerry DAC integration for enhanced audio feedback during camera operations.
+## Hardware Components
+
+### Audio System (Master Device Only)
+The system includes HiFiBerry DAC integration **exclusively on the master control device** for enhanced audio feedback during camera operations, including:
+- Camera shutter sound effects
+- System status notifications
+- User interface audio cues
+
+### Optional LED Lighting (Slave Devices)
+LISIPAROI LED ring lighting system can be installed on slave devices for improved camera illumination:
+- GPIO-controlled LED rings on slave Raspberry Pi devices
+- Auto-start systemd service integration
+- Simple on/off control via BCM pin 14
+- Enhanced lighting for camera capture operations
+
+See [Hardware Configuration](hardware/hardware-config.md) for detailed setup instructions.
 
 ## License
 [Add appropriate license information]

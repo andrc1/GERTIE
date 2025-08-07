@@ -1,0 +1,14 @@
+[Unit]
+Description=Start LISIPAROI LED ring on boot
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /home/pi/lisiparoi_startup.py
+Restart=always
+User=pi
+WorkingDirectory=/home/pi
+StandardOutput=inherit
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target
