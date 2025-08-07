@@ -134,7 +134,7 @@ Edit `shared/config.py` to modify:
 ### Diagnostic Tools
 The repository includes comprehensive diagnostic scripts:
 
-#### Camera Diagnostics
+#### Comprehensive System Diagnostics
 ```bash
 python3 camera_diagnostics.py
 ```
@@ -146,7 +146,17 @@ This script performs:
 - Video streaming validation
 - Still image capture testing
 
-#### Network Configuration
+#### Simple Video Test
+```bash
+python3 simple_video_test.py
+```
+Focused video streaming test without GUI complexity:
+- Real-time video statistics
+- FPS and data rate monitoring
+- Lightweight troubleshooting
+- Clear pass/fail results
+
+#### Network Configuration Test
 ```bash
 python3 config_test.py
 ```
@@ -162,6 +172,9 @@ Tests network configuration and connectivity.
 2. **Missing heartbeats**: Verify slave IP addresses and firewall settings
 3. **Image capture fails**: Ensure camera modules are properly connected
 4. **GUI freezing**: Check system resources and video encoding settings
+
+### Detailed Troubleshooting
+See [Testing Guide](docs/testing-guide.md) for comprehensive troubleshooting procedures and diagnostic workflows.
 
 ## Development History
 This system was extracted from a Raspberry Pi backup image and represents a working multi-camera surveillance/monitoring system. The codebase includes extensive error handling, logging, and diagnostic capabilities developed through real-world deployment.
