@@ -40,9 +40,6 @@ GERTIE/
 │   ├── camera_master.service         # Systemd service for master
 │   ├── camera_slave.service          # Systemd service for slave
 │   └── README.md                     # Original project documentation
-├── scripts/                          # Utility scripts
-│   ├── extract_files.py              # File extraction from Pi image
-│   └── extract_all_files.py          # Comprehensive extraction script
 ├── docs/                             # Documentation
 ├── hardware/                         # Hardware configurations
 │   ├── hardware-config.md            # Complete hardware setup guide
