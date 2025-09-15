@@ -286,14 +286,6 @@ python3 -m pytest tests/unit/test_transforms.py -v
 7. Push to branch (`git push origin feature/amazing-feature`)
 8. Open a Pull Request
 
-### Contribution Guidelines
-
-- Maintain test coverage above 90%
-- Follow existing code style and patterns
-- Update documentation for new features
-- Ensure backward compatibility
-- Add appropriate error handling
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
@@ -308,10 +300,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For questions, issues, or contributions:
 
-- 📋 [Issues](https://github.com/yourusername/camera-system/issues)
-- 💬 [Discussions](https://github.com/yourusername/camera-system/discussions)
-- 📧 Email: your-email@example.com
+- 📧 Email: andrew.crane@nhm.ac.uk
 
----
-
-**Status**: Production Ready 🚀 | **Tests**: 101 Passing ✅ | **Coverage**: 90%+ 📊
