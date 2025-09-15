@@ -1,0 +1,109 @@
+# Camera System - GitHub Optimized .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Testing
+.coverage
+.pytest_cache/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.benchmarks/
+htmlcov/
+
+# Logs
+*.log
+logs/
+camera_master.log
+camera_master_gui.log
+master_debug.log
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Configuration files with sensitive data
+# (Keep templates, exclude actual configs)
+config_local.py
+*_settings_actual.json
+production_config.json
+
+# Device-specific files
+device_images/
+captures/
+*.jpeg
+*.jpg
+*.png
+*.bmp
+*.tiff
+
+# System files
+*.pid
+*.sock
+*.service.d/
+
+# Backup files
+*.backup
+*.bak
+*.orig
+*.tmp
+
+# Network configuration
+network_config.local
+
+# Deployment artifacts
+deployment_status.txt
+last_deployment.log
+
+# Development artifacts  
+debug_output/
+test_images/
+calibration_data/
+scratch/
+notes.txt
