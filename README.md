@@ -1,304 +1,309 @@
-# Multi-Camera Synchronized Capture System
+# GERTIE Multi-Camera System
+
+**Scientific imaging system for synchronized specimen photography across 8 cameras**
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-101%20passing-green.svg)](tests/)
 
-A professional multi-camera system for synchronized still image capture and real-time video streaming across multiple Raspberry Pi devices. Features unified image transforms, comprehensive testing, and automated deployment.
+---
 
-## ✨ Features
+## Repository Status
 
-- **🎯 Synchronized Capture**: Capture high-resolution images across multiple cameras simultaneously
-- **📹 Live Preview**: Real-time video streaming with transform preview
-- **🔄 Unified Transforms**: Single source of truth for image transforms (flip, crop, rotation, brightness)
-- **⚡ Preview-Capture Consistency**: Guaranteed SSIM ≥ 0.98 between preview and captured images
-- **🎛️ GUI Control**: Intuitive master GUI for controlling all camera devices
-- **🧪 Comprehensive Testing**: 101 tests covering all functionality and edge cases
-- **🚀 Automated Deployment**: One-command deployment to all slave devices
-- **⚙️ Configurable**: Environment-based configuration for different network setups
+**Main Branch**: GOLDEN_REFERENCE (user-tested, stable system)  
+**Development Branch**: Active fixes and improvements  
+**Deployment**: USB transfer to control1 → sync_to_slaves.sh → 8 cameras
 
-## 🏗️ Architecture
+---
 
-```
-┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
-│   Master GUI    │◄─────►│   Camera Rep1   │       │   Camera Rep2   │
-│  (Control Hub)  │       │  192.168.1.101  │       │  192.168.1.102  │
-└─────────────────┘       └─────────────────┘       └─────────────────┘
-         │                          │                          │
-         ▼                          ▼                          ▼
-┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
-│   Camera Rep8   │       │   Camera Rep3   │  ...  │   Camera Rep7   │
-│ (Local/Master)  │       │  192.168.1.103  │       │  192.168.1.107  │
-└─────────────────┘       └─────────────────┘       └─────────────────┘
-```
+## Quick Start
 
-### Components
+### For Testing (USB Deployment Method)
 
-- **Master Node**: GUI control interface and local camera (rep8)
-- **Slave Nodes**: Remote camera devices (rep1-rep7)  
-- **Unified Transforms**: Shared image processing pipeline
-- **Network Communication**: UDP-based command and streaming protocol
+**Development workflow does NOT require git/GitHub knowledge.**
 
-## 📁 Project Structure
+1. **Download Development Code**:
+   - Go to [Development Branch](https://github.com/andrc1/GERTIE/tree/development)
+   - Click "Code" → "Download ZIP"
+   - Extract to `camera_system_incremental`
 
-```
-camera_system_integrated_final/
-├── master/                     # Master GUI and control logic
-│   ├── __main__.py            # GUI application entry point
-│   └── camera_gui/            # GUI components
-├── slave/                      # Slave device capture/streaming
-│   ├── still_capture.py       # High-resolution image capture
-│   ├── video_stream.py        # Real-time video streaming
-│   └── __main__.py            # Slave service entry point
-├── shared/                     # Shared utilities and transforms
-│   ├── transforms.py          # Unified image transform pipeline
-│   └── config.py              # Configuration management
-├── tests/                      # Comprehensive test suite
-│   ├── unit/                  # Unit tests for all components
-│   └── integration/           # Integration and consistency tests
-├── scripts/                    # Utility scripts
-├── config_files/              # Configuration templates
-├── sync_to_slaves_github.sh   # Automated deployment script
-├── deployment_config.env.example  # Configuration template
-├── requirements.txt           # Python dependencies
-└── *.service                  # Systemd service definitions
-```
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Raspberry Pi devices with cameras (tested on Pi 4)
-- Python 3.8+ on all devices
-- Network connectivity between master and slaves
-- SSH access to slave devices
-
-### Installation
-
-1. **Clone the repository**
+2. **Copy to USB Drive**:
    ```bash
-   git clone https://github.com/yourusername/camera-system.git
-   cd camera-system
+   cp -r camera_system_incremental /Volumes/YOUR_USB/
    ```
 
-2. **Install dependencies**
+3. **Deploy on control1** (Raspberry Pi master):
    ```bash
-   pip install -r requirements.txt
+   # Copy from USB
+   cp -r /media/usb/camera_system_incremental /home/andrc1/camera_system_integrated_final
+   cd /home/andrc1/camera_system_integrated_final
+   
+   # Make scripts executable
+   chmod +x sync_to_slaves.sh run_gui_with_logging.sh
+   
+   # Deploy to all 8 cameras
+   ./sync_to_slaves.sh
+   
+   # Test with full logging
+   ./run_gui_with_logging.sh
    ```
 
-3. **Configure deployment**
+4. **After Testing**:
    ```bash
-   cp deployment_config.env.example deployment_config.env
-   # Edit deployment_config.env with your network settings
+   # Copy log back to USB
+   cp /home/andrc1/Desktop/updatelog.txt /media/usb/
    ```
 
-4. **Deploy to slave devices**
-   ```bash
-   ./sync_to_slaves_github.sh
-   ```
+5. **Report Issues**:
+   - Create [GitHub Issue](https://github.com/andrc1/GERTIE/issues) with log file
+   - Or email log to developer
 
-### Configuration
+---
 
-Edit `deployment_config.env` with your network setup:
+## System Architecture
 
-```bash
-# User Configuration
-CAMERA_USER="pi"                    # SSH username
-CAMERA_PROJECT_PATH="/home/pi/camera_system_integrated_final"
+### Hardware
+- **control1**: Raspberry Pi 5 (master + rep8 local camera)
+- **rep1-7**: Raspberry Pi 4 (remote cameras)
+- **Cameras**: 8× Arducam IMX519 16MP
+- **Network**: 192.168.0.200-207
 
-# Network Configuration  
-CAMERA_NETWORK_BASE="192.168.1"    # Base IP
-CAMERA_NETWORK_START=101            # Starting IP (192.168.1.101)
-CAMERA_SLAVE_COUNT=7                # Number of slaves
+### Software Stack
+- **Master**: Python GUI (Tkinter) on control1
+- **Slaves**: Video streaming + still capture services
+- **Communication**: UDP (video), TCP (still capture)
+- **Logging**: Centralized to `/home/andrc1/Desktop/updatelog.txt`
 
-# Device Configuration
-CAMERA_LOCAL_DEVICE="rep8"          # Local device name
-CAMERA_SLAVE_PREFIX="rep"           # Device prefix
+### Network Ports
+| Service | Port | Protocol | Description |
+|---------|------|----------|-------------|
+| Video Stream | 5002 | UDP | Live preview frames |
+| Video Control | 5004 | UDP | Settings, start/stop |
+| Still Capture | 6000 | TCP | High-res capture |
+| Heartbeat | 5003 | UDP | Health monitoring |
+
+---
+
+## Project Structure
+
+```
+camera_system_incremental/
+├── master/                          # Control GUI
+│   └── camera_gui/
+│       ├── main.py                 # GUI entry point
+│       ├── core/                   # Core logic
+│       ├── widgets/                # UI components
+│       └── config/                 # Configuration
+│
+├── slave/                           # Camera services
+│   ├── video_stream.py            # Video preview
+│   └── still_capture.py           # Image capture
+│
+├── shared/                          # Utilities
+│   ├── config.py                  # Network config
+│   └── transforms.py              # Image transforms
+│
+├── tests/                           # Test suite
+│
+├── sync_to_slaves.sh               # Deployment script ⭐
+└── run_gui_with_logging.sh         # Testing script ⭐
 ```
 
-### Device Settings
+---
 
-Customize individual camera settings in `repX_settings.json` files:
+## Key Features
 
+### WYSIWYG System (What You See Is What You Get)
+Scientific imaging requires exact preview-to-capture matching:
+- Preview: 640×360 (16:9 aspect ratio)
+- Capture: 4608×2592 (16:9 aspect ratio)
+- Same field of view from sensor
+- All camera settings synchronized
+
+### Comprehensive Logging
+All system activity logs to single file:
+- Deployment status (rsync, service restarts)
+- GUI output (stdout, stderr, exceptions)
+- Service errors from all 8 cameras
+- Network and system resources
+- Timestamped sections per test session
+
+### Automated Deployment
+`sync_to_slaves.sh` handles:
+- Code sync to all 8 cameras
+- Service restarts with health checks
+- Error collection from all devices
+- System validation
+
+---
+
+## Current Development
+
+### P0 Fixes (Production Blockers)
+Track progress in [Issues](https://github.com/andrc1/GERTIE/issues)
+
+1. WYSIWYG aspect ratio synchronization
+2. Time synchronization on GUI launch
+3. Telemetry logging system
+4. System lag reduction (<2 seconds)
+5. Camera capture reliability (zero failures)
+6. Hardware: Dome height, platform ergonomics
+
+### Latest Updates (Development Branch)
+See [CHANGELOG](CHANGELOG.md) for detailed changes.
+
+---
+
+## Configuration
+
+### Camera Settings (per device)
+Each camera has JSON settings file:
 ```json
 {
-  "brightness": -10,
-  "contrast": 50,
-  "flip_vertical": false,
-  "rotation": 0,
-  "resolution": "4608x2592",
+  "brightness": 0,        # -50 to +50, 0=neutral
+  "contrast": 50,         # 0-100, 50=neutral
+  "saturation": 50,       # 0-100, 50=neutral
+  "iso": 100,            # 100-6400
+  "resolution": "640x360", # Preview resolution
   "crop_enabled": false,
-  "jpeg_quality": 95
+  "flip_horizontal": false,
+  "flip_vertical": false,
+  "grayscale": false,
+  "rotation": 0
 }
 ```
 
-## 🎮 Usage
-
-### Start the Master GUI
-
-```bash
-cd master
-python3 -m camera_gui
-```
-
-### Manual Slave Control
-
-Start services on slave devices:
-```bash
-sudo systemctl start still_capture.service
-sudo systemctl start video_stream.service
-```
-
-### Capture Images
-
-Through GUI or command line:
-```bash
-echo 'CAPTURE_STILL' | nc -u 192.168.1.101 6000
-```
-
-## 🧪 Testing
-
-Run the comprehensive test suite:
-
-```bash
-# All tests (101 tests)
-python3 -m pytest tests/ -v
-
-# Unit tests only
-python3 -m pytest tests/unit/ -v
-
-# Integration tests
-python3 -m pytest tests/integration/ -v
-
-# With coverage report
-python3 -m pytest tests/ -v --cov=shared --cov=slave --cov=master
-```
-
-### Test Categories
-
-- **Transform Tests**: Verify image processing consistency
-- **Preview-Capture Tests**: Ensure SSIM ≥ 0.98 between preview and capture
-- **Device Tests**: Test device-specific configurations
-- **Integration Tests**: End-to-end functionality verification
-- **Performance Tests**: Memory and processing benchmarks
-
-## 🔧 Development
-
-### Setting Up Development Environment
-
-1. **Install development dependencies**
-   ```bash
-   pip install -r requirements.txt
-   pip install pytest pytest-cov
-   ```
-
-2. **Run pre-commit checks**
-   ```bash
-   python3 -m pytest tests/unit/ -v
-   python3 -m py_compile **/*.py
-   ```
-
-### Adding New Features
-
-1. Write tests first in `tests/unit/` or `tests/integration/`
-2. Implement functionality in appropriate module
-3. Update configuration templates if needed
-4. Run full test suite to ensure no regressions
-5. Update documentation
-
-## 📖 API Reference
-
-### Transform Pipeline
-
+### Network Configuration
+Edit `shared/config.py`:
 ```python
-from shared.transforms import apply_unified_transforms
-
-# Apply transforms to image for preview
-transformed_frame = apply_unified_transforms(frame, device_name)
-
-# Apply transforms for still capture  
-final_image = apply_unified_transforms_for_still(image, device_name)
+MASTER_IP = "192.168.0.200"  # control1
+VIDEO_PORT = 5002
+CONTROL_PORT = 5004
+STILL_PORT = 6000
 ```
 
-### Configuration Management
+---
 
-```python
-from shared.config import load_device_settings
+## Testing
 
-# Load device-specific settings
-settings = load_device_settings("rep1")
-brightness = settings.get("brightness", 0)
+### Manual Testing
+```bash
+# On control1
+./run_gui_with_logging.sh
+
+# Test checklist:
+# - All 8 camera previews display
+# - Aspect ratios correct (wider 16:9)
+# - Capture images successfully
+# - Compare preview to captured images
+# - No errors in updatelog.txt
 ```
 
-## 🔍 Troubleshooting
+### Automated Tests
+```bash
+cd tests
+pytest unit/ integration/
+```
+
+---
+
+## Troubleshooting
 
 ### Common Issues
 
-**Services not starting**
+**Cameras not displaying**:
 ```bash
 # Check service status
-sudo systemctl status still_capture.service
-sudo journalctl -u still_capture.service -f
+ssh andrc1@192.168.0.201 "systemctl status video_stream.service"
 
-# Restart services
-sudo systemctl restart still_capture.service video_stream.service
+# View logs
+ssh andrc1@192.168.0.201 "journalctl -u video_stream.service -n 50"
+
+# Restart service
+ssh andrc1@192.168.0.201 "sudo systemctl restart video_stream.service"
 ```
 
-**Network connectivity issues**
+**Deployment fails**:
 ```bash
-# Test device reachability
-ping 192.168.1.101
+# Check connectivity
+for ip in 201 202 203 204 205 206 207; do
+    ping -c 1 192.168.0.$ip
+done
 
-# Test port connectivity
-echo 'PING' | nc -u 192.168.1.101 6000
+# View deployment log
+tail -100 /home/andrc1/Desktop/updatelog.txt
 ```
 
-**Transform inconsistencies**
+**GUI won't launch**:
 ```bash
-# Verify unified transforms deployed
-ssh pi@192.168.1.101 'grep -n apply_unified_transforms /home/pi/camera_system_integrated_final/slave/*.py'
+# Check Python dependencies
+python3 -c "import picamera2, cv2, tkinter"
 
-# Run transform tests
-python3 -m pytest tests/unit/test_transforms.py -v
+# View recent errors
+grep ERROR /home/andrc1/Desktop/updatelog.txt | tail -20
 ```
 
-### Configuration Issues
+### Getting Help
 
-**Deployment failures**
-- Check `deployment_config.env` settings
-- Verify SSH key authentication
-- Ensure target directories exist
-- Check network connectivity
+1. Check [Issues](https://github.com/andrc1/GERTIE/issues) for similar problems
+2. Create new issue with:
+   - Description of problem
+   - Steps to reproduce
+   - Contents of updatelog.txt
+   - Screenshots if applicable
 
-**Camera not detected**
-- Verify camera ribbon connection
-- Check camera enabled in `raspi-config`
-- Test with `raspistill -t 1000`
+---
 
-## 🤝 Contributing
+## Development Workflow
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Write tests for new functionality
-4. Implement the feature
-5. Ensure all tests pass (`python3 -m pytest tests/ -v`)
-6. Commit changes (`git commit -m 'Add amazing feature'`)
-7. Push to branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
+### For Developers Using Git
 
-## 📄 License
+```bash
+# Clone repository
+git clone https://github.com/andrc1/GERTIE.git
+cd GERTIE
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+# Switch to development branch
+git checkout development
 
-## 🙏 Acknowledgments
+# Make changes
+git add .
+git commit -m "Fix: description"
 
-- Built for synchronized multi-camera photography applications
-- Optimized for Raspberry Pi hardware and PiCamera
-- Inspired by professional camera control systems
+# Push to GitHub
+git push origin development
+```
 
-## 📞 Support
+### For Testers (No Git Required)
 
-For questions, issues, or contributions:
+1. Download ZIP from development branch
+2. Follow USB deployment steps above
+3. Test and collect logs
+4. Report results via GitHub issues
 
-- 📧 Email: andrew.crane@nhm.ac.uk
+---
 
+## License
+
+MIT License - See [LICENSE](LICENSE) for details
+
+---
+
+## Support
+
+- **Issues**: [GitHub Issues](https://github.com/andrc1/GERTIE/issues)
+- **Documentation**: See `docs/` directory in development branch
+- **Email**: [Your contact if you want to add it]
+
+---
+
+## Branches
+
+- **main**: GOLDEN_REFERENCE - Tested, stable system from user testing
+- **development**: Active development - Latest fixes and improvements
+- **fix/***:  Specific bug fixes and features
+
+---
+
+## Credits
+
+Developed for scientific specimen imaging research.
